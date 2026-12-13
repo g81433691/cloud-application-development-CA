@@ -2,6 +2,8 @@
 .terraform/
 # terraform.tfstate is committed on purpose: the deploy workflow updates it (W13)
 
+*.db
+
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
