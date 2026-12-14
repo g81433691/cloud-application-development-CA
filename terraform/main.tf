@@ -81,8 +81,8 @@ resource "aws_eip_association" "eip_assoc" {
 }
 
 output "public_ip" {
-  value       = "http://${aws_eip.server_eip.public_ip}:${var.app_port}/"
-  description = "The public URL of your application"
+  value       = "http://${aws_eip.server_eip.public_ip}:${var.app_port}/ui/"
+  description = "The public URL of your front-end"
 }
 
 output "docs_url" {

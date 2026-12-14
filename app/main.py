@@ -37,6 +37,9 @@ def check_package(name: str, version: str | None) -> tuple[str, list[str]]:
         return "unknown", []
     # finally hit the OSV API for known vulnerabilities
     vulns = osv.query(normalised, version)
+    # None means OSV was unreachable, so don't claim the package is clean
+    if vulns is None:
+        return "unknown", []
     # if we got vuln IDs back then its vulnerable, otherwise ok
     if vulns:
         verdict = "vulnerable"

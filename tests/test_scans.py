@@ -45,7 +45,8 @@ test_id = 0
 
 
 def test_read_scans():
-    response = client.get("/scans/")
+    # limit 1000 so the count is right even when app.db already has 100+ rows
+    response = client.get("/scans/?limit=1000")
     assert response.status_code == 200
     global number_of_scans
     number_of_scans = len(response.json())
@@ -64,7 +65,7 @@ def test_create_scan():
     test_id = data["id"]
     #
     # Was it successfully committed to the database?
-    response = client.get("/scans/")
+    response = client.get("/scans/?limit=1000")
     assert len(response.json()) == number_of_scans + 1
 
 
@@ -93,7 +94,7 @@ def test_delete_scan():
     response = client.delete(f"/scans/{test_id}")
     assert response.status_code == 200
     # Was it successfully deleted from the database?
-    response = client.get("/scans/")
+    response = client.get("/scans/?limit=1000")
     assert len(response.json()) == number_of_scans
 
 
@@ -108,3 +109,24 @@ def test_scan_flags_known_vulnerability(monkeypatch):
     assert data["verdict"] == "vulnerable"
     # GHSA is GitHub's advisory ID format, it's what OSV returns
     assert data["vulns"] == ["GHSA-0000-0000-0000"]
+
+
+def test_scan_unknown_package(monkeypatch):
+    from pkgcheck import pypi
+    # the autouse fixture in conftest says "always exists"; this test says "never exists"
+    monkeypatch.setattr(pypi, "package_exists", lambda *a, **k: False)
+    response = client.post("/scans/", json={"name": "deleteme-no-such-package"})
+    assert response.status_code == 200
+    assert response.json()["verdict"] == "unknown"
+
+
+def test_scan_osv_down_says_unknown(monkeypatch):
+    # osv.query returns None when it could not reach the api
+    # the app should say unknown, not ok, because it never got a real answer
+    from pkgcheck import osv
+    monkeypatch.setattr(osv, "query", lambda *a, **k: None)
+    response = client.post("/scans/", json={"name": "deleteme-osv-down", "version": "1.0"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["verdict"] == "unknown"
+    assert data["vulns"] == []

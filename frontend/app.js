@@ -12,29 +12,56 @@ function showMessage(text, kind) {
   message.className = "alert alert-" + kind;
 }
 
+function badgeClassFor(verdict) {
+  // red for real problems, green for clean, grey for "we don't know"
+  if (verdict === "ok") {
+    return "success";
+  } else if (verdict === "vulnerable") {
+    return "danger";
+  } else if (verdict === "typosquat") {
+    return "warning";
+  } else {
+    return "secondary";
+  }
+}
+
+function makeCell(text) {
+  // textContent escapes < > & for us, so a package name can't inject HTML
+  const td = document.createElement("td");
+  td.textContent = text;
+  return td;
+}
+
 function renderRow(scan) {
   // build one table row for a scan result
   const row = document.createElement("tr");
 
-  // pick the badge colour based on verdict
-  let badgeClass = "warning";
-  if (scan.verdict === "ok") {
-    badgeClass = "success";
-  }
+  row.appendChild(makeCell(scan.id));
+  row.appendChild(makeCell(scan.name));
 
   // if version is null/undefined just show empty string
   let version = scan.version;
   if (!version) {
     version = "";
   }
+  row.appendChild(makeCell(version));
 
-  row.innerHTML =
-    "<td>" + scan.id + "</td>" +
-    "<td>" + scan.name + "</td>" +
-    "<td>" + version + "</td>" +
-    '<td><span class="badge text-bg-' + badgeClass + '">' + scan.verdict + "</span></td>" +
-    "<td>" + scan.vulns.join(", ") + "</td>" +
-    '<td><button class="btn btn-sm btn-outline-danger" data-id="' + scan.id + '">Delete</button></td>';
+  const verdictCell = document.createElement("td");
+  const badge = document.createElement("span");
+  badge.className = "badge text-bg-" + badgeClassFor(scan.verdict);
+  badge.textContent = scan.verdict;
+  verdictCell.appendChild(badge);
+  row.appendChild(verdictCell);
+
+  row.appendChild(makeCell(scan.vulns.join(", ")));
+
+  const buttonCell = document.createElement("td");
+  const button = document.createElement("button");
+  button.className = "btn btn-sm btn-outline-danger";
+  button.dataset.id = scan.id;
+  button.textContent = "Delete";
+  buttonCell.appendChild(button);
+  row.appendChild(buttonCell);
 
   return row;
 }
