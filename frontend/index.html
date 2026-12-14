@@ -8,6 +8,18 @@
   <link href="styles.css" rel="stylesheet">
 </head>
 <body>
+  <!-- top navigation, same block on every page -->
+  <nav class="navbar navbar-expand bg-white border-bottom">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">pkgcheck</a>
+      <div class="navbar-nav">
+        <a class="nav-link active" aria-current="page" href="index.html">Home</a>
+        <a class="nav-link" href="help.html">Help</a>
+        <a class="nav-link" href="about.html">About</a>
+      </div>
+    </div>
+  </nav>
+
   <main class="container py-5">
     <h1 class="mb-1">pkgcheck</h1>
     <p class="text-secondary mb-4">Scan a PyPI package for typosquatting and known vulnerabilities.</p>
@@ -35,6 +47,10 @@
       <tbody id="scans"></tbody>
     </table>
   </main>
+
+  <footer class="container pb-4 text-secondary">
+    <p class="mb-0">pkgcheck - coursework project</p>
+  </footer>
 
   <script src="app.js"></script>
 </body>
