@@ -1,7 +1,9 @@
 # uvicorn app.main:app --reload -
 # http://127.0.0.1:8000/docs
 
+from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 import logging
 from .database import SessionLocal, engine
@@ -9,6 +11,7 @@ from . import models
 from . import schemas
 from pkgcheck.metadata import normalise_name
 from pkgcheck.typosquat import find_similar
+from pkgcheck import osv, pypi
 
 # Create all tables in the database
 models.Base.metadata.create_all(bind=engine)
@@ -23,9 +26,23 @@ app = FastAPI(title="pkgcheck")
 POPULAR = ["requests", "urllib3", "numpy", "django", "flask", "pydantic", "sqlalchemy"]
 
 
-def verdict_for(name):
-    similar = find_similar(normalise_name(name), POPULAR)
-    return "typosquat" if similar else "ok"
+def check_package(name: str, version: str | None) -> tuple[str, list[str]]:
+    """Typosquat first (no network), then existence, then known CVEs."""
+    normalised = normalise_name(name)
+    # check typ squat first because it's instant (no API call neded)
+    if find_similar(normalised, POPULAR):
+        return "typosquat", []
+    # then check if the package even exists on PyPI
+    if not pypi.package_exists(normalised):
+        return "unknown", []
+    # finally hit the OSV API for known vulnerabilities
+    vulns = osv.query(normalised, version)
+    # if we got vuln IDs back then its vulnerable, otherwise ok
+    if vulns:
+        verdict = "vulnerable"
+    else:
+        verdict = "ok"
+    return verdict, vulns
 
 
 # Dependency to get database session
@@ -47,10 +64,12 @@ def read_root():
 @app.post("/scans/", response_model=schemas.Scan)
 def create_scan(scan: schemas.ScanCreate, db: Session = Depends(get_db)):
     logging.info("CREATE : %s ", scan)
+    verdict, vulns = check_package(scan.name, scan.version)
     db_scan = models.Scan(
         name=normalise_name(scan.name),
         version=scan.version,
-        verdict=verdict_for(scan.name),
+        verdict=verdict,
+        vulns=",".join(vulns),
     )
     db.add(db_scan)
     db.commit()
@@ -85,9 +104,11 @@ def update_scan(scan_id: int, scan: schemas.ScanCreate, db: Session = Depends(ge
         logging.error("UPDATE : Scan %s not found", scan_id)
         raise HTTPException(status_code=404, detail="Scan not found")
 
+    verdict, vulns = check_package(scan.name, scan.version)
     db_scan.name = normalise_name(scan.name)
     db_scan.version = scan.version
-    db_scan.verdict = verdict_for(scan.name)
+    db_scan.verdict = verdict
+    db_scan.vulns = ",".join(vulns)
 
     db.commit()
     db.refresh(db_scan)
@@ -115,3 +136,7 @@ def search_scans(keyword: str, limit: int = 100, db: Session = Depends(get_db)):
     return db.query(models.Scan)\
         .filter(models.Scan.name.like(f"%{keyword}%"))\
         .limit(limit).all()
+
+
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+app.mount("/ui", StaticFiles(directory=FRONTEND, html=True), name="ui")

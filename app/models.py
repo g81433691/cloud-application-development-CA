@@ -11,4 +11,5 @@ class Scan(Base):
     name = Column(String, index=True, nullable=False)
     version = Column(String, index=True)
     verdict = Column(String, nullable=False)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    vulns = Column(String, nullable=False, default="")  # comma-joined OSV IDs
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))# might need to fix witg timezone

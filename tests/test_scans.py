@@ -37,7 +37,7 @@ def test_create_scan_normalises_name():
     assert data["name"] == "reqeusts"
     assert data["verdict"] == "typosquat"
 
-# ----- CRUD operations: test sequence RCUD ----- #
+# CRUD operations: test sequence RCUD 
 
 
 number_of_scans = 0
@@ -54,7 +54,6 @@ def test_read_scans():
 def test_create_scan():
     response = client.post("/scans/", json=test_payload)
     assert response.status_code == 200
-    #
     # Check response
     data = response.json()
     assert data["name"] == test_payload["name"]
@@ -74,7 +73,6 @@ def test_update_scan():
     test_payload["version"] = random_string()
     response = client.put(f"/scans/{test_id}", json=test_payload)
     assert response.status_code == 200
-    #
     # Retrieve & check the updated record
     response = client.get(f"/scans/{test_id}")
     data = response.json()
@@ -85,7 +83,6 @@ def test_update_scan():
 def test_search(keyword="deleteme-"):
     response = client.get(f"/search/{keyword}?limit=10")
     assert response.status_code == 200
-    #
     # Validate the IDs
     data = response.json()
     list_ids = [(k["id"] > 0) for k in data]
@@ -95,7 +92,19 @@ def test_search(keyword="deleteme-"):
 def test_delete_scan():
     response = client.delete(f"/scans/{test_id}")
     assert response.status_code == 200
-    #
     # Was it successfully deleted from the database?
     response = client.get("/scans/")
     assert len(response.json()) == number_of_scans
+
+
+def test_scan_flags_known_vulnerability(monkeypatch):
+    # this test proves the CVE path works by faking a vuln response
+    from pkgcheck import osv
+    # *a **k just means "ignore whatever args get passed in" and return a fake vuln list
+    monkeypatch.setattr(osv, "query", lambda *a, **k: ["GHSA-0000-0000-0000"])
+    response = client.post("/scans/", json={"name": "requests", "version": "==2.19.1"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["verdict"] == "vulnerable"
+    # GHSA is GitHub's advisory ID format, it's what OSV returns
+    assert data["vulns"] == ["GHSA-0000-0000-0000"]
