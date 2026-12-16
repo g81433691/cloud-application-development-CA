@@ -86,6 +86,7 @@ def test_search(keyword="deleteme-"):
     assert response.status_code == 200
     # Validate the IDs
     data = response.json()
+    assert data
     list_ids = [(k["id"] > 0) for k in data]
     assert False not in list_ids
 
@@ -130,3 +131,35 @@ def test_scan_osv_down_says_unknown(monkeypatch):
     data = response.json()
     assert data["verdict"] == "unknown"
     assert data["vulns"] == []
+# validation tests- string lengths (too short, too long, missing)
+def test_create_scan_rejects_empty_name():
+    response = client.post("/scans/", json={"name": "", "version": "1.0"})
+    assert response.status_code == 422
+
+
+def test_create_scan_rejects_long_name():
+    response = client.post("/scans/", json={"name": "a" * 101, "version": "1.0"})
+    assert response.status_code == 422
+
+
+def test_create_scan_rejects_long_version():
+    response = client.post("/scans/", json={"name": "requests", "version": "1" * 51})
+    assert response.status_code == 422
+
+
+def test_create_scan_rejects_missing_name():
+    response = client.post("/scans/", json={"version": "1.0"})
+    assert response.status_code == 422
+
+
+# 404 tests - corner cases where the scan doesn't exist
+def test_read_missing_scan_404():
+    assert client.get("/scans/999999").status_code == 404
+
+
+def test_update_missing_scan_404():
+    assert client.put("/scans/999999", json=test_payload).status_code == 404
+
+
+def test_delete_missing_scan_404():
+    assert client.delete("/scans/999999").status_code == 404

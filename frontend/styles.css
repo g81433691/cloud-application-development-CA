@@ -1,9 +1,9 @@
-/* just a light grey background so it doesn't look flat white */
+/* light grey background s*/
 body {
   background-color: #f8f9fa;
 }
 
-/* push the delete button column to the right */
+/* push the button column to the right */
 #scans td:last-child {
   text-align: right;
 }

@@ -1,6 +1,6 @@
 # pkgcheck
 
-Coursework project for cloud application developement that checks pypi packages & names for typesquatting
+Coursework project for cloud application development that checks pypi packages & names for typosquatting
 and known vulnerabilities, with a simple web UI on top.
 
 ## Folders
@@ -10,7 +10,7 @@ and known vulnerabilities, with a simple web UI on top.
 - pkgcheck: the checking logic (PyPI lookup, OSV lookup, typosquat compare)
 - tests: pytest suite, runs fully offline
 - terraform: AWS deploy (EC2 instance + elastic IP)
-- github: CI and deploy workflows
+- .github: CI and deploy workflows
 
 ## Running the server
 

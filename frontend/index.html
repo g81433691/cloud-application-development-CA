@@ -24,6 +24,16 @@
     <h1 class="mb-1">pkgcheck</h1>
     <p class="text-secondary mb-4">Scan a PyPI package for typosquatting and known vulnerabilities.</p>
 
+    <form id="search-form" class="row g-2 align-items-end mb-3">
+      <div class="col-sm-4">
+        <label class="form-label" for="search-input">Search</label>
+        <input class="form-control" id="search-input" placeholder="filter by name...">
+      </div>
+      <div class="col-sm-2">
+        <button class="btn btn-outline-secondary w-100" type="submit">Search</button>
+      </div>
+    </form>
+
     <form id="scan-form" class="row g-2 align-items-end mb-4">
       <div class="col-sm-5">
         <label class="form-label" for="name">Package name</label>
@@ -35,6 +45,7 @@
       </div>
       <div class="col-sm-3">
         <button class="btn btn-primary w-100" type="submit">Scan</button>
+        <button class="btn btn-outline-secondary w-100 mt-2 d-none" type="button" id="cancel-btn">Cancel</button><!---->
       </div>
     </form>
 

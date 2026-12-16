@@ -1,7 +1,12 @@
 const API = "/scans/";
+const SEARCH = "/search/";
 const form = document.querySelector("#scan-form");
 const message = document.querySelector("#message");
 const table = document.querySelector("#scans");
+const submitButton = form.querySelector('button[type="submit"]');
+const cancelButton = document.querySelector("#cancel-btn");
+
+let editingId = null;
 
 function showMessage(text, kind) {
   // kind is "success" or "warning" or "danger" - sets the bootstrap alert colour
@@ -56,26 +61,62 @@ function renderRow(scan) {
   row.appendChild(makeCell(scan.vulns.join(", ")));
 
   const buttonCell = document.createElement("td");
-  const button = document.createElement("button");
-  button.className = "btn btn-sm btn-outline-danger";
-  button.dataset.id = scan.id;
-  button.textContent = "Delete";
-  buttonCell.appendChild(button);
+  buttonCell.className = "text-nowrap";
+  
+  const editButton = document.createElement("button");
+  editButton.className = "btn btn-sm btn-outline-primary me-2";
+  editButton.dataset.edit = scan.id;
+  editButton.textContent = "Edit";
+  buttonCell.appendChild(editButton);
+  
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "btn btn-sm btn-outline-danger";
+  deleteButton.dataset.id = scan.id;
+  deleteButton.textContent = "Delete";
+  buttonCell.appendChild(deleteButton);
+  
   row.appendChild(buttonCell);
 
   return row;
 }
 
-async function loadScans() {
-  // fetch all scans from the API and redraw the table
-  const response = await fetch(API);
+function renderEmpty() {
+  // show a message when there are no scans
+  const row = document.createElement("tr");
+  const cell = document.createElement("td");
+  cell.colSpan = 6;
+  cell.className = "text-center text-secondary py-4";
+  cell.textContent = 'No scans yet - try "requests" above.';
+  row.appendChild(cell);
+  table.appendChild(row);
+}
+
+async function loadScans(url) {
+  // fetch scans from the API and redraw the table
+  if (!url) {
+    url = API;
+  }
+  const response = await fetch(url);
   const scans = await response.json();
   // clear the table first
   table.innerHTML = "";
+  // if empty, show the empty state message
+  if (scans.length === 0) {
+    renderEmpty();
+    return;
+  }
   // add each scan as a new row
   for (let i = 0; i < scans.length; i++) {
     table.appendChild(renderRow(scans[i]));
   }
+}
+
+function resetForm() {
+  // clear the form and reset back to create mode
+  form.reset();
+  editingId = null;
+  submitButton.textContent = "Scan";
+  cancelButton.classList.add("d-none");
 }
 
 form.addEventListener("submit", async (event) => {
@@ -90,9 +131,17 @@ form.addEventListener("submit", async (event) => {
     payload.version = version;
   }
 
+  //to decide whether this is a create or update
+  let method = "POST";
+  let url = API;
+  if (editingId !== null) {
+    method = "PUT";
+    url = API + editingId;
+  }
+
   try {
-    const response = await fetch(API, {
-      method: "POST",
+    const response = await fetch(url, {
+      method: method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -103,7 +152,7 @@ form.addEventListener("submit", async (event) => {
       return;
     }
     showMessage(data.name + " -> " + data.verdict, "success");
-    form.reset();
+    resetForm();
     await loadScans();
   } catch (error) {
     // network error or server completely down
