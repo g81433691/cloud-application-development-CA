@@ -66,6 +66,9 @@ function renderRow(scan) {
   const editButton = document.createElement("button");
   editButton.className = "btn btn-sm btn-outline-primary me-2";
   editButton.dataset.edit = scan.id;
+  // keep the name and version on the button so edit mode can fill the form
+  editButton.dataset.name = scan.name;
+  editButton.dataset.version = scan.version || "";
   editButton.textContent = "Edit";
   buttonCell.appendChild(editButton);
   
@@ -161,14 +164,45 @@ form.addEventListener("submit", async (event) => {
 });
 
 table.addEventListener("click", async (event) => {
-  // event delegation: one listener on the table instead of one per delete button
-  // closest() walks up from what was clicked to find the delete button
+  // event delegation: one listener on the table instead of one per button
+  // check for the edit button first
+  const editButton = event.target.closest("button[data-edit]");
+  if (editButton) {
+    // a put this scan back into the form so the user can change it
+    editingId = Number(editButton.dataset.edit);
+    form.querySelector("#name").value = editButton.dataset.name;
+    form.querySelector("#version").value = editButton.dataset.version;
+    // show the cancel button and switch the submit button to update mode
+    cancelButton.classList.remove("d-none");
+    submitButton.textContent = "Update";
+    return;
+  }
+
+  // otherwise check for the delete button like normal
   const button = event.target.closest("button[data-id]");
   if (!button) {
     return;
   }
   await fetch(API + button.dataset.id, { method: "DELETE" });
   await loadScans();
+});
+
+// the cancel button gets me out of edit mode and back to creat mode
+cancelButton.addEventListener("click", function () {
+  resetForm();
+});
+
+// the search form filters the table by keyword using the /search end point
+const searchForm = document.querySelector("#search-form");
+searchForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const keyword = document.querySelector("#search-input").value.trim();
+  // if the search box is empty just show all the scans again
+  if (keyword === "") {
+    await loadScans();
+    return;
+  }
+  await loadScans(SEARCH + encodeURIComponent(keyword));
 });
 
 // load the table when the page first opens
