@@ -1,4 +1,4 @@
-from pkgcheck.typosquat import find_similar
+from packagewarden.typosquat import find_similar
 
 # first ones that come to mind
 

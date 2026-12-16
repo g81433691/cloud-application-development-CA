@@ -9,9 +9,9 @@ import logging
 from .database import SessionLocal, engine
 from . import models
 from . import schemas
-from pkgcheck.metadata import normalise_name
-from pkgcheck.typosquat import find_similar
-from pkgcheck import osv, pypi
+from packagewarden.metadata import normalise_name
+from packagewarden.typosquat import find_similar
+from packagewarden import osv, pypi
 
 # Create all tables in the database
 models.Base.metadata.create_all(bind=engine)
@@ -21,7 +21,7 @@ logging.basicConfig(filename='server.log',
                     encoding='utf-8', level=logging.DEBUG)
 
 # Create the FastAPI application
-app = FastAPI(title="pkgcheck")
+app = FastAPI(title="packagewarden")
 
 POPULAR = ["requests", "urllib3", "numpy", "django", "flask", "pydantic", "sqlalchemy"]
 

@@ -1,4 +1,4 @@
-from pkgcheck.osv import strip_operator
+from packagewarden.osv import strip_operator
 
 
 def test_strip_operator():

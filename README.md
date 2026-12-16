@@ -1,4 +1,4 @@
-# pkgcheck
+# packagewarden
 
 Coursework project for cloud application development that checks pypi packages & names for typosquatting
 and known vulnerabilities, with a simple web UI on top.
@@ -7,7 +7,7 @@ and known vulnerabilities, with a simple web UI on top.
 
 - app: FastAPI backend, database models and the REST API
 - frontend: the static HTML/JS UI, served at /ui
-- pkgcheck: the checking logic (PyPI lookup, OSV lookup, typosquat compare)
+- packagewarden: the checking logic (PyPI lookup, OSV lookup, typosquat compare)
 - tests: pytest suite, runs fully offline
 - terraform: AWS deploy (EC2 instance + elastic IP)
 - .github: CI and deploy workflows

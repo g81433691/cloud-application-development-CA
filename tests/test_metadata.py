@@ -1,4 +1,4 @@
-from pkgcheck.metadata import normalise_name, parse_requirement
+from packagewarden.metadata import normalise_name, parse_requirement
 
 
 def test_normalise_lowercases_and_collapses_separators():

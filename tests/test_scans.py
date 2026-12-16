@@ -101,7 +101,7 @@ def test_delete_scan():
 
 def test_scan_flags_known_vulnerability(monkeypatch):
     # this test proves the CVE path works by faking a vuln response
-    from pkgcheck import osv
+    from packagewarden import osv
     # *a **k just means "ignore whatever args get passed in" and return a fake vuln list
     monkeypatch.setattr(osv, "query", lambda *a, **k: ["GHSA-0000-0000-0000"])
     response = client.post("/scans/", json={"name": "requests", "version": "==2.19.1"})
@@ -113,7 +113,7 @@ def test_scan_flags_known_vulnerability(monkeypatch):
 
 
 def test_scan_unknown_package(monkeypatch):
-    from pkgcheck import pypi
+    from packagewarden import pypi
     # the autouse fixture in conftest says "always exists"; this test says "never exists"
     monkeypatch.setattr(pypi, "package_exists", lambda *a, **k: False)
     response = client.post("/scans/", json={"name": "deleteme-no-such-package"})
@@ -124,7 +124,7 @@ def test_scan_unknown_package(monkeypatch):
 def test_scan_osv_down_says_unknown(monkeypatch):
     # osv.query returns None when it could not reach the api
     # the app should say unknown, not ok, because it never got a real answer
-    from pkgcheck import osv
+    from packagewarden import osv
     monkeypatch.setattr(osv, "query", lambda *a, **k: None)
     response = client.post("/scans/", json={"name": "deleteme-osv-down", "version": "1.0"})
     assert response.status_code == 200

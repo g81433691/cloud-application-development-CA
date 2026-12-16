@@ -23,7 +23,7 @@ data "aws_ssm_parameter" "ubuntu_ami" {
 }
 
 resource "aws_security_group" "server_sg" {
-  name        = "pkgcheck-allow-http"
+  name        = "packagewarden-allow-http"
   description = "Allow inbound HTTP and SSH traffic"
 
   ingress {

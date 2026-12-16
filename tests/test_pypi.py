@@ -1,5 +1,5 @@
 import httpx
-from pkgcheck import pypi
+from packagewarden import pypi
 # 
 def test_package_exists_returns_false_when_network_fails(monkeypatch):
     monkeypatch.undo()   # drop the autouse offline stub from conftest
